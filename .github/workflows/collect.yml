@@ -71,3 +71,4 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true  # 배포가 가끔 GitHub 쪽 오류로 실패해도 수집 기록은 이미 저장됐다
