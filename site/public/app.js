@@ -79,13 +79,13 @@
     }
     $("#wx").innerHTML = bits.map(b => `<span>${b}</span>`).join("");
     const outdoor = ["공원", "고궁·문화유산", "관광특구", "발달상권"];
-    const picks = now.places.filter(x => outdoor.includes(places[x.code].category))
+    const picks = now.places.filter(x => outdoor.includes(places[x.code].category) && mid(x) >= 1000)
       .sort((a, b) => b.score - a.score || mid(b) - mid(a)).filter((x, i, arr) =>
         arr.findIndex(y => places[y.code].category === places[x.code].category) === i).slice(0, 3);
     $("#picks").innerHTML = picks.map((x, i) => `<div class="pick" tabindex="0" data-code="${x.code}">
       <span class="rank">지금 가기 좋은 ${esc(places[x.code].category)}</span>
       <span class="nm">${esc(places[x.code].name)}</span>
-      <span>${badge(x.lvl)} <span class="muted">나들이 점수 ${x.score}</span></span>
+      <span>${badge(x.lvl)} <b>${x.score}</b><span class="muted">점</span></span>
       <span class="why">${bestText(x)}</span></div>`).join("");
   }
 
