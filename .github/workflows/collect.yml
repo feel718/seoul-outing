@@ -1,0 +1,72 @@
+name: collect-and-publish
+
+# 10분마다 서울 실시간 도시데이터를 받아 data 브랜치에 쌓고, 화면용 JSON을 만들어 Pages에 올린다.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "places/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: data 브랜치 가져오기 (없으면 새로 만든다)
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          if git ls-remote --exit-code --heads "$REPO_URL" data >/dev/null; then
+            git clone --depth 1 --branch data --single-branch "$REPO_URL" store
+          else
+            mkdir store && cd store && git init -q -b data && git remote add origin "$REPO_URL"
+          fi
+
+      - name: 수집
+        if: github.event_name != 'push'
+        env:
+          SEOUL_API_KEY: ${{ secrets.SEOUL_API_KEY }}
+        run: python collector/collect.py --out store/raw
+
+      - name: 화면용 데이터 만들기
+        run: |
+          python site/build_data.py store/raw dist
+          cp -r site/public/. dist/
+          cp places/places.json places/places.geojson dist/data/
+
+      - name: 기록 저장 (data 브랜치)
+        run: |
+          cd store
+          git config user.name "seoul-outing-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "새 기록 없음"; exit 0; fi
+          git commit -q -m "data $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git push -q origin data && break; git pull -q --rebase origin data; done
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

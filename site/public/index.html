@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지금 나가도 될까? · 서울 실시간 나들이 타이밍</title>
+<meta name="description" content="서울 주요 121곳의 지금 혼잡도, 날씨, 미세먼지와 덜 붐비는 시간을 한 화면에.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>지금 나가도 될까?</h1>
+    <p class="sub">서울 121곳 실시간 혼잡도 <span id="updated" class="muted"></span></p>
+  </div>
+  <div id="wx" class="wx" aria-live="polite"></div>
+</header>
+
+<main class="layout">
+  <section class="mapwrap">
+    <div id="map" role="region" aria-label="서울 121곳 혼잡도 지도"></div>
+    <div class="legend" aria-label="혼잡도 범례">
+      <span><i class="dot l0"></i>여유</span><span><i class="dot l1"></i>보통</span>
+      <span><i class="dot l2"></i>약간 붐빔</span><span><i class="dot l3"></i>붐빔</span>
+    </div>
+  </section>
+
+  <section class="listwrap">
+    <div class="controls">
+      <input id="q" type="search" placeholder="장소 검색 (예: 성수, 한강)" aria-label="장소 검색">
+      <div id="cats" class="chips" role="tablist" aria-label="분류"></div>
+      <div class="sortrow">
+        <label>정렬
+          <select id="sort">
+            <option value="score">나들이 점수 높은 순</option>
+            <option value="calm">한가한 순</option>
+            <option value="busy">붐비는 순</option>
+            <option value="name">이름 순</option>
+          </select>
+        </label>
+        <span id="count" class="muted"></span>
+      </div>
+    </div>
+    <ol id="list" class="list"></ol>
+  </section>
+</main>
+
+<aside id="sheet" class="sheet" hidden aria-modal="false" aria-labelledby="d-name">
+  <button id="close" class="close" aria-label="닫기">×</button>
+  <div id="detail"></div>
+</aside>
+
+<footer class="foot">
+  <p>데이터: <a href="https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do" target="_blank" rel="noopener">서울 열린데이터광장 실시간 도시데이터</a> (공공누리 1유형). 10분마다 받아 쌓고 있어요.</p>
+  <p>나들이 점수 = 혼잡도 60 + 날씨 25 + 초미세먼지 15. 추천 시간은 서울시의 12시간 인구 예측에서 오전 8시~밤 10시 중 가장 한가한 때예요.</p>
+  <p><a href="https://github.com/feel718/seoul-outing" target="_blank" rel="noopener">코드와 분석 보기</a></p>
+</footer>
+
+<div id="tip" class="tip" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
