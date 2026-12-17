@@ -187,3 +187,5 @@ svg.chart text { fill: var(--ink2); font-size: 11px; }
 .foot { max-width: 1200px; margin: 28px auto 24px; padding: 0 16px; color: var(--ink2); font-size: 13px; }
 .leaflet-container { font: inherit; }
 .leaflet-tooltip { font-weight: 600; }
+.layout > *, .hero > *, .controls > *, main { min-width: 0; }
+.pick .nm, .pick .why { overflow-wrap: anywhere; }
