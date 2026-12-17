@@ -92,16 +92,24 @@
   // ---------- 지도 ----------
   async function initMap() {
     map = L.map("map", { zoomControl: true }).setView([37.555, 126.99], 11);
-    base.street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    });
-    base.satellite = L.layerGroup([
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics",
-      }),
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }),
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, opacity: .6 }),
-    ]);
+    // 브이월드(국토교통부) 배경지도: 한글 지명. 키는 feel718.github.io 도메인에만 묶여 있다.
+    const VW = "D9DC0B73-5F93-4D99-8F9E-60FC2FD41A81";
+    const vw = (layer, ext, extra = {}) => L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${VW}/${layer}/{z}/{y}/{x}.${ext}`,
+      { minZoom: 6, maxZoom: 19, attribution: '&copy; <a href="https://www.vworld.kr" target="_blank" rel="noopener">브이월드</a>', ...extra });
+    const fallback = {
+      street: () => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
+      satellite: () => L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19, attribution: "Imagery &copy; Esri" }),
+    };
+    base.street = vw("Base", "png");
+    base.satellite = L.layerGroup([vw("Satellite", "jpeg"), vw("Hybrid", "png")]);
+    // 브이월드가 막히거나 느리면(오류 타일이 계속 나면) OSM·Esri로 바꿔 끼운다
+    for (const k of ["street", "satellite"]) {
+      let errs = 0;
+      const onErr = () => { if (++errs === 6) { const on = map.hasLayer(base[k]); map.removeLayer(base[k]); base[k] = fallback[k](); if (on) base[k].addTo(map); } };
+      (base[k].getLayers ? base[k].getLayers() : [base[k]]).forEach(l => l.on("tileerror", onErr));
+    }
     const saved = localStorage.getItem("basemap") === "satellite" ? "satellite" : "street";
     setBase(saved);
     document.querySelectorAll(".basemap button").forEach(b => (b.onclick = () => setBase(b.dataset.base)));
