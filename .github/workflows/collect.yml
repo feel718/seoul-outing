@@ -52,6 +52,7 @@ jobs:
         run: |
           python site/build_data.py store/raw dist
           cp -r site/public/. dist/
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" dist/index.html
           cp places/places.json places/places.geojson dist/data/
 
       - name: 기록 저장 (data 브랜치)

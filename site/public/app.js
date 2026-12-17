@@ -95,6 +95,7 @@
   function bestText(x) {
     if (!x.best) return "예측 없음";
     if (x.best.when === "now") return "지금이 제일 한가해요";
+    if (x.best.when === "late") return "오늘은 늦었어요";
     return `${x.best.when}쯤 ${esc(x.best.lvl)}`;
   }
 
@@ -123,7 +124,7 @@
       <h2 id="d-name">${esc(p.name)}</h2>
       <div class="muted">${esc(p.category)} · ${esc(x.ptime)} 기준</div>
       <div class="big">${badge(x.lvl)} <b>${fmtPop(x.min)}~${fmtPop(x.max)}명</b> <span class="muted">나들이 점수 ${x.score}</span></div>
-      <div class="reco">${x.best ? (x.best.when === "now" ? "<b>지금 가세요.</b> 앞으로 12시간 중 지금이 제일 한가해요." : `<b>${x.best.when}쯤</b> 가면 ${badge(x.best.lvl)} 예상이에요.`) : "예측 정보가 없어요."}</div>
+      <div class="reco">${x.best?.when === "late" ? "오늘 남은 낮 시간이 없어요. 내일 다시 확인해 주세요." : x.best ? (x.best.when === "now" ? "<b>지금 가세요.</b> 앞으로 12시간 중 지금이 제일 한가해요." : `<b>${x.best.when}쯤</b> 가면 ${badge(x.best.lvl)} 예상이에요.`) : "예측 정보가 없어요."}</div>
       ${vs}
       <h3>오늘 인구 흐름 <span class="muted">실선은 실측, 점선은 서울시 예측</span></h3>
       <div id="chart"></div>

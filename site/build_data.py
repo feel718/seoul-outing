@@ -80,8 +80,10 @@ def best_time(now_lvl, fcst):
         return None
     rank = {l: i for i, l in enumerate(LEVELS)}
     cands = [(rank.get(f[1], 9), (f[2] or 0) + (f[3] or 0), f[0], f[1]) for f in fcst]
-    # 새벽 시간은 나들이 추천으로 의미가 없으니 22시까지만 본다
-    cands = [c for c in cands if 8 <= int(c[2][11:13]) <= 22] or cands
+    # 새벽·늦은 밤은 나들이 추천으로 의미가 없으니 오전 8시~밤 9시만 본다
+    cands = [c for c in cands if 8 <= int(c[2][11:13]) <= 21]
+    if not cands:
+        return {"when": "late", "lvl": now_lvl}
     best = min(cands)
     if rank.get(now_lvl, 9) <= best[0]:
         return {"when": "now", "lvl": now_lvl}
