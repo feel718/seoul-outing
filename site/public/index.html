@@ -3,58 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>지금 나가도 될까? · 서울 실시간 나들이 타이밍</title>
+<title>서울 나들이 타이밍 · 지금 나가도 될까?</title>
 <meta name="description" content="서울 주요 121곳의 지금 혼잡도, 날씨, 미세먼지와 덜 붐비는 시간을 한 화면에.">
+<meta name="theme-color" content="#1e6fd9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231e6fd9'/%3E%3Ccircle cx='21' cy='11' r='4.5' fill='%23ffc83d'/%3E%3Cpath d='M4 24c4-6 8-9 12-9s8 3 12 9' fill='%2329b36b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>지금 나가도 될까?</h1>
-    <p class="sub">서울 121곳 실시간 혼잡도 <span id="updated" class="muted"></span></p>
-  </div>
-  <div id="wx" class="wx" aria-live="polite"></div>
+<header class="appbar">
+  <a class="logo" href="#/now" aria-label="서울 나들이 타이밍 홈">
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1e6fd9"/><circle cx="21" cy="11" r="4.5" fill="#ffc83d"/><path d="M4 24c4-6 8-9 12-9s8 3 12 9" fill="#29b36b"/></svg>
+    <span><b>서울 나들이 타이밍</b><small>지금 나가도 될까?</small></span>
+  </a>
+  <nav class="tabs" aria-label="메뉴">
+    <a href="#/now" data-route="now">지금</a>
+    <a href="#/timetable" data-route="timetable">시간표</a>
+    <a href="#/insight" data-route="insight">인사이트</a>
+    <a href="#/about" data-route="about">소개</a>
+  </nav>
+  <span id="updated" class="updated"></span>
 </header>
 
-<main class="layout">
-  <section class="mapwrap">
-    <div id="map" role="region" aria-label="서울 121곳 혼잡도 지도"></div>
-    <div class="legend" aria-label="혼잡도 범례">
-      <span><i class="dot l0"></i>여유</span><span><i class="dot l1"></i>보통</span>
-      <span><i class="dot l2"></i>약간 붐빔</span><span><i class="dot l3"></i>붐빔</span>
+<main>
+  <!-- 지금 -->
+  <section id="page-now" class="page">
+    <div class="hero">
+      <div class="hero-text">
+        <p class="eyebrow" id="hero-date"></p>
+        <h1 id="hero-title">서울의 지금을 불러오는 중…</h1>
+        <p id="hero-sub" class="hero-sub"></p>
+        <div id="wx" class="wx"></div>
+      </div>
+      <div class="picks" id="picks" aria-label="지금 가기 좋은 곳"></div>
+    </div>
+
+    <div class="layout">
+      <section class="mapwrap">
+        <div class="mapbox">
+          <div id="map" role="region" aria-label="서울 121곳 혼잡도 지도"></div>
+          <div class="basemap" role="group" aria-label="지도 종류">
+            <button data-base="street" aria-pressed="true">일반</button>
+            <button data-base="satellite" aria-pressed="false">위성</button>
+          </div>
+        </div>
+        <div class="legend" aria-label="혼잡도 범례">
+          <span><i class="dot l0"></i>여유</span><span><i class="dot l1"></i>보통</span>
+          <span><i class="dot l2"></i>약간 붐빔</span><span><i class="dot l3"></i>붐빔</span>
+        </div>
+      </section>
+
+      <section class="listwrap">
+        <div class="controls">
+          <input id="q" type="search" placeholder="장소 검색 (예: 성수, 한강, 궁)" aria-label="장소 검색">
+          <div id="cats" class="chips" role="tablist" aria-label="분류"></div>
+          <div class="sortrow">
+            <label>정렬
+              <select id="sort">
+                <option value="score">나들이 점수 높은 순</option>
+                <option value="calm">한가한 순</option>
+                <option value="busy">붐비는 순</option>
+                <option value="name">이름 순</option>
+              </select>
+            </label>
+            <span id="count" class="muted"></span>
+          </div>
+        </div>
+        <ol id="list" class="list"></ol>
+      </section>
     </div>
   </section>
 
-  <section class="listwrap">
-    <div class="controls">
-      <input id="q" type="search" placeholder="장소 검색 (예: 성수, 한강)" aria-label="장소 검색">
-      <div id="cats" class="chips" role="tablist" aria-label="분류"></div>
-      <div class="sortrow">
-        <label>정렬
-          <select id="sort">
-            <option value="score">나들이 점수 높은 순</option>
-            <option value="calm">한가한 순</option>
-            <option value="busy">붐비는 순</option>
-            <option value="name">이름 순</option>
-          </select>
-        </label>
-        <span id="count" class="muted"></span>
+  <!-- 시간표 -->
+  <section id="page-timetable" class="page" hidden>
+    <div class="pagehead">
+      <h1>언제 가면 덜 붐빌까?</h1>
+      <p>서울시가 내놓은 앞으로 12시간 혼잡도 예측이에요. 칸이 초록일수록 한가해요.</p>
+    </div>
+    <div class="controls flat">
+      <div id="tt-cats" class="chips" role="tablist" aria-label="분류"></div>
+    </div>
+    <div class="tt-scroll"><table id="tt" class="tt"></table></div>
+  </section>
+
+  <!-- 인사이트 -->
+  <section id="page-insight" class="page" hidden>
+    <div class="pagehead">
+      <h1>지금 서울, 숫자로 보기</h1>
+      <p id="ins-sub">지금 수집된 121곳의 기록으로 계산했어요.</p>
+    </div>
+    <div id="insight" class="ins-grid"></div>
+  </section>
+
+  <!-- 소개 -->
+  <section id="page-about" class="page" hidden>
+    <div class="pagehead"><h1>이 사이트는요</h1></div>
+    <div class="about">
+      <div class="acard">
+        <h2>무엇을 보여주나요</h2>
+        <p>서울시가 실시간으로 공개하는 주요 121곳의 혼잡도, 인구, 날씨, 미세먼지를 한곳에 모았어요. 어디가 지금 한가한지, 오늘 몇 시쯤 가면 덜 붐비는지 바로 볼 수 있어요.</p>
+      </div>
+      <div class="acard">
+        <h2>나들이 점수</h2>
+        <p>100점 만점이에요. 혼잡도 60점(여유 60, 보통 45, 약간 붐빔 25, 붐빔 8), 날씨 25점(비·눈이 오면 크게 깎고, 기온이 10~24도에서 멀어질수록 조금씩 깎아요), 초미세먼지 15점이에요.</p>
+      </div>
+      <div class="acard">
+        <h2>추천 시간</h2>
+        <p>서울시의 12시간 인구 예측 중 오전 8시부터 밤 9시 사이에서 가장 한가한 시간을 골라요. 지금이 그보다 한가하면 "지금 가세요"라고 알려드려요.</p>
+      </div>
+      <div class="acard">
+        <h2>평소 대비</h2>
+        <p>서울시는 지난 기록을 남겨주지 않아서, 10분마다 직접 받아 쌓고 있어요. 일주일치가 모이면 "평소 같은 요일·시간보다 몇 % 많은지"가 자동으로 켜져요.</p>
+      </div>
+      <div class="acard">
+        <h2>데이터와 코드</h2>
+        <p><a href="https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do" target="_blank" rel="noopener">서울 열린데이터광장 실시간 도시데이터</a> (공공누리 1유형)를 써요. 지도는 OpenStreetMap, 위성사진은 Esri World Imagery예요. 코드와 분석은 <a href="https://github.com/feel718/seoul-outing" target="_blank" rel="noopener">GitHub</a>에 있어요.</p>
       </div>
     </div>
-    <ol id="list" class="list"></ol>
   </section>
 </main>
 
-<aside id="sheet" class="sheet" hidden aria-modal="false" aria-labelledby="d-name">
+<nav class="bottombar" aria-label="메뉴">
+  <a href="#/now" data-route="now"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>지금</a>
+  <a href="#/timetable" data-route="timetable"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.6 2.1-.8 1.4L11 13V6h2z"/></svg>시간표</a>
+  <a href="#/insight" data-route="insight"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg>인사이트</a>
+  <a href="#/about" data-route="about"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>소개</a>
+</nav>
+
+<aside id="sheet" class="sheet" hidden aria-labelledby="d-name">
   <button id="close" class="close" aria-label="닫기">×</button>
   <div id="detail"></div>
 </aside>
 
 <footer class="foot">
-  <p>데이터: <a href="https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do" target="_blank" rel="noopener">서울 열린데이터광장 실시간 도시데이터</a> (공공누리 1유형). 10분마다 받아 쌓고 있어요.</p>
-  <p>나들이 점수 = 혼잡도 60 + 날씨 25 + 초미세먼지 15. 추천 시간은 서울시의 12시간 인구 예측에서 오전 8시~밤 9시 중 가장 한가한 때예요.</p>
-  <p><a href="https://github.com/feel718/seoul-outing" target="_blank" rel="noopener">코드와 분석 보기</a></p>
+  <p>데이터: 서울 열린데이터광장 실시간 도시데이터 · 10분마다 갱신 · <a href="https://github.com/feel718/seoul-outing" target="_blank" rel="noopener">GitHub</a></p>
 </footer>
 
 <div id="tip" class="tip" hidden></div>
