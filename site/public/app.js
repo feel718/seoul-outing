@@ -19,14 +19,16 @@
   const fmtPop = n => n >= 10000 ? `${+(n / 10000).toFixed(n >= 100000 ? 0 : 1)}만` : Math.round(n).toLocaleString("ko-KR");
   const badge = l => `<span class="badge b${lvIdx(l)}">${esc(l)}</span>`;
   const mid = x => (x.min + x.max) / 2;
+  // 데이터는 10분마다 GitHub Pages에 올라간다. 다른 주소(예: pages.dev)에 화면만 올려도 같은 데이터를 읽게 한다
+  const DATA = location.hostname.endsWith("github.io") || location.hostname === "localhost" ? "data/" : "https://feel718.github.io/seoul-outing/data/";
 
   let places = {}, now = null, today = null, cat = "전체", ttCat = "공원", map, base = {}, markers = {}, poly = {}, current = null;
 
   async function load() {
     const bust = `?t=${Math.floor(Date.now() / 60000)}`;
     const [p, n] = await Promise.all([
-      fetch("data/places.json" + bust).then(r => r.json()),
-      fetch("data/now.json" + bust).then(r => r.json()),
+      fetch(DATA + "places.json" + bust).then(r => r.json()),
+      fetch(DATA + "now.json" + bust).then(r => r.json()),
     ]);
     p.forEach(x => (places[x.code] = x));
     now = n;
@@ -34,7 +36,7 @@
     if (!map) await initMap();
     paintMap();
     renderAll();
-    fetch("data/today.json" + bust).then(r => r.json()).then(t => { today = t; if (current) openDetail(current, false); });
+    fetch(DATA + "today.json" + bust).then(r => r.json()).then(t => { today = t; if (current) openDetail(current, false); });
   }
 
   // ---------- 라우팅: #/now, #/timetable, #/insight, #/about, #/place/POI068 ----------
@@ -113,7 +115,7 @@
     const saved = localStorage.getItem("basemap") === "satellite" ? "satellite" : "street";
     setBase(saved);
     document.querySelectorAll(".basemap button").forEach(b => (b.onclick = () => setBase(b.dataset.base)));
-    const geo = await fetch("data/places.geojson").then(r => r.json());
+    const geo = await fetch(DATA + "places.geojson").then(r => r.json());
     L.geoJSON(geo, {
       onEachFeature: (f, lyr) => { poly[f.properties.code] = lyr; lyr.on("click", () => go(f.properties.code)); },
     }).addTo(map);
