@@ -8,7 +8,7 @@
   const color = l => css(`--l${lvIdx(l)}`);
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtPop = n => n >= 10000 ? `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}만` : `${Math.round(n / 100) / 10}천`;
+  const fmtPop = n => n >= 10000 ? `${+(n / 10000).toFixed(n >= 100000 ? 0 : 1)}만` : Math.round(n).toLocaleString("ko-KR");
   const badge = l => `<span class="badge b${lvIdx(l)}">${esc(l)}</span>`;
 
   let places = {}, now = null, today = null, cat = "전체", map, layers = {}, poly = {};
@@ -48,9 +48,9 @@
   function initMap(geo) {
     map = L.map("map", { zoomControl: true, attributionControl: true }).setView([37.55, 126.99], 11);
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`, {
-      maxZoom: 18, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, className: dark ? "tiles-dark" : "tiles-light",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
     const byCode = Object.fromEntries(now.places.map(x => [x.code, x]));
     L.geoJSON(geo, {
@@ -76,7 +76,7 @@
       && (!q || places[x.code].name.includes(q) || places[x.code].eng.toLowerCase().includes(q.toLowerCase())));
     const s = $("#sort").value;
     const pop = x => (x.min + x.max) / 2;
-    rows.sort(s === "score" ? (a, b) => b.score - a.score
+    rows.sort(s === "score" ? (a, b) => b.score - a.score || lvIdx(a.lvl) - lvIdx(b.lvl) || places[a.code].name.localeCompare(places[b.code].name, "ko")
       : s === "calm" ? (a, b) => lvIdx(a.lvl) - lvIdx(b.lvl) || pop(a) - pop(b)
       : s === "busy" ? (a, b) => lvIdx(b.lvl) - lvIdx(a.lvl) || pop(b) - pop(a)
       : (a, b) => places[a.code].name.localeCompare(places[b.code].name, "ko"));
@@ -107,7 +107,7 @@
     history.replaceState(null, "", `#${code}`);
     Object.values(poly).forEach(l => l.setStyle({ weight: 1 }));
     if (poly[code]) poly[code].setStyle({ weight: 3 });
-    map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
+    map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 13), { duration: 0.6 });
 
     const w = x.w || {};
     const ages = ["10", "20", "30", "40", "50", "60", "70"];

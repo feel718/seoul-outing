@@ -161,7 +161,9 @@ def main(store, dist):
             "score": outing_score(r["lvl"], w), "best": best_time(r["lvl"], r["fcst"]),
         }
         if w:
-            sky = next((f[4] for f in w.get("fcst", []) if f[0] and f[0][:10] == now.strftime("%Y%m%d%H")), None)
+            # 하늘 상태는 24시간 예보에만 있다. 지금 시각 이전 것 중 가장 최근 값을 쓴다
+            past = [f for f in w.get("fcst", []) if f[0] and f[0][:10] <= now.strftime("%Y%m%d%H")]
+            sky = (past[-1] if past else (w.get("fcst") or [[None] * 5])[0])[4]
             item["w"] = {k: w.get(k) for k in ("temp", "tmax", "tmin", "ptype", "pcp_msg", "pm25", "pm25_idx",
                                                 "pm10_idx", "uv", "sunset", "time")}
             item["w"]["sky"] = sky

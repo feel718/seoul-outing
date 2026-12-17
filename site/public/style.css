@@ -90,3 +90,5 @@ svg.chart text { fill: var(--ink2); font-size: 11px; }
 
 .foot { max-width: 1200px; margin: 24px auto 40px; padding: 0 16px; color: var(--ink2); font-size: 13px; }
 .leaflet-container { font: inherit; }
+.tiles-light { filter: grayscale(1) contrast(.9) brightness(1.05); }
+.tiles-dark { filter: grayscale(1) invert(1) brightness(.85) contrast(.9); }
