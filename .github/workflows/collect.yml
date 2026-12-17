@@ -3,7 +3,7 @@ name: collect-and-publish
 # 10분마다 서울 실시간 도시데이터를 받아 data 브랜치에 쌓고, 화면용 JSON을 만들어 Pages에 올린다.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3-59/10 * * * *"  # 정각 근처는 GitHub 예약이 몰려서 건너뛰는 일이 많다
   workflow_dispatch:
   push:
     branches: [main]
